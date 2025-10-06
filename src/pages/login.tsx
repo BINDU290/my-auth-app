@@ -1,5 +1,6 @@
 // src/pages/login.tsx
-import { BlitzPage, useRouter } from "blitz"
+import { BlitzPage } from "blitz"
+import { useRouter } from "next/router"
 import Layout from "src/core/layouts/Layout"
 import { useState } from "react"
 import Link from "next/link"

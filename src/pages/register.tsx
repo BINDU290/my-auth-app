@@ -1,46 +1,34 @@
-// src/pages/register.tsx
-import { BlitzPage } from "blitz"
-import Layout from "src/core/layouts/Layout"
-import Link from "next/link"
+import { BlitzPage } from "blitz" // ❌ old way, remove this
 import { useState } from "react"
+import Layout from "src/core/layouts/Layout"
+import { useMutation } from "@blitzjs/rpc" // ✅ correct
+import createUser from "src/auth/mutations/createUser"
 
-const RegisterPage: BlitzPage = () => {
-  const [isLoading, setIsLoading] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
+const RegisterPage = () => {
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
+  const [email, setEmail] = useState("")
   const [error, setError] = useState("")
+  const [success, setSuccess] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const [registerMutation] = useMutation(createUser)
+
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
     setError("")
-
-    const formData = new FormData(e.currentTarget)
-    const data = {
-      email: formData.get("email") as string,
-      firstName: formData.get("firstName") as string,
-      lastName: formData.get("lastName") as string,
-    }
-
     try {
-      // Import and call the mutation directly
-      const register = (await import("src/auth/mutations/register")).default
-      await register(data, {})
-      setIsSuccess(true)
+      await registerMutation({ firstName, lastName, email, isActive: false })
+      setSuccess(true)
     } catch (err: any) {
       setError(err.message)
-    } finally {
-      setIsLoading(false)
     }
   }
 
-  if (isSuccess) {
+  if (success) {
     return (
       <div className="container mx-auto p-4">
-        <h1 className="text-2xl font-bold mb-4">Check Your Email</h1>
-        <p>We've sent an activation link to your email address.</p>
-        <Link href="/login" className="text-blue-500 mt-4 inline-block">
-          Go to Login
-        </Link>
+        <h1 className="text-2xl font-bold">Registration Successful!</h1>
+        <p>Please check your email to activate your account.</p>
       </div>
     )
   }
@@ -48,51 +36,38 @@ const RegisterPage: BlitzPage = () => {
   return (
     <div className="container mx-auto p-4">
       <h1 className="text-2xl font-bold mb-4">Register</h1>
-      {error && <p className="text-red-500 mb-4">{error}</p>}
-      <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
+      {error && <p className="text-red-500">{error}</p>}
+      <form onSubmit={handleRegister} className="space-y-4 max-w-md">
         <div>
-          <label className="block text-sm font-medium mb-1">First Name</label>
+          <label>First Name</label>
           <input
             type="text"
-            name="firstName"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
             required
-            className="w-full border border-gray-300 rounded-md p-2"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Last Name</label>
+          <label>Last Name</label>
           <input
             type="text"
-            name="lastName"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
             required
-            className="w-full border border-gray-300 rounded-md p-2"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Email</label>
-          <input
-            type="email"
-            name="email"
-            required
-            className="w-full border border-gray-300 rounded-md p-2"
-          />
+          <label>Email</label>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="bg-blue-500 text-white px-4 py-2 rounded-md disabled:bg-gray-400 w-full"
-        >
-          {isLoading ? "Registering..." : "Register"}
+        <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded">
+          Register
         </button>
       </form>
-      <div className="mt-4">
-        <Link href="/login" className="text-blue-500">
-          Already have an account? Login
-        </Link>
-      </div>
     </div>
   )
 }
 
 RegisterPage.getLayout = (page) => <Layout title="Register">{page}</Layout>
+
 export default RegisterPage
